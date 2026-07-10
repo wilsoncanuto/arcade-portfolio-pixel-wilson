@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARCADE_SYSTEM_V1 // INTERACTIVE_SHOWCASE</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Courier+Prime:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@100..900&family=JetBrains+Mono:wght@100..900&family=Space+Mono:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-tertiary-fixed": "#001f24",
+                "on-error": "#690005",
+                "primary-fixed": "#c3f400",
+                "surface-variant": "#353534",
+                "tertiary": "#ffffff",
+                "secondary-fixed-dim": "#ffabf3",
+                "error": "#ffb4ab",
+                "surface-container-lowest": "#0e0e0e",
+                "primary": "#ffffff",
+                "inverse-surface": "#e5e2e1",
+                "on-tertiary": "#00363d",
+                "secondary-fixed": "#ffd7f5",
+                "surface-container": "#201f1f",
+                "on-surface": "#e5e2e1",
+                "surface": "#131313",
+                "on-primary-fixed": "#161e00",
+                "on-error-container": "#ffdad6",
+                "surface-container-low": "#1c1b1b",
+                "tertiary-container": "#9cf0ff",
+                "surface-dim": "#131313",
+                "outline-variant": "#444933",
+                "on-surface-variant": "#c4c9ac",
+                "on-primary-fixed-variant": "#3c4d00",
+                "on-secondary-fixed": "#380038",
+                "on-primary-container": "#556d00",
+                "on-primary": "#283500",
+                "inverse-on-surface": "#313030",
+                "background": "#131313",
+                "on-secondary-container": "#500050",
+                "on-tertiary-fixed-variant": "#004f58",
+                "tertiary-fixed-dim": "#00daf3",
+                "on-tertiary-container": "#006f7c",
+                "on-background": "#e5e2e1",
+                "primary-container": "#c3f400",
+                "primary-fixed-dim": "#abd600",
+                "on-secondary-fixed-variant": "#810081",
+                "tertiary-fixed": "#9cf0ff",
+                "surface-container-high": "#2a2a2a",
+                "outline": "#8e9379",
+                "surface-tint": "#abd600",
+                "surface-container-highest": "#353534",
+                "secondary-container": "#fe00fe",
+                "inverse-primary": "#506600",
+                "error-container": "#93000a",
+                "surface-bright": "#393939",
+                "on-secondary": "#5b005b",
+                "secondary": "#ffabf3"
+            },
+            "fontFamily": {
+                "headline-md": ["Space Mono"],
+                "label-sm": ["Courier Prime"],
+                "code-sm": ["JetBrains Mono"],
+                "display-lg": ["Space Mono"],
+                "body-md": ["JetBrains Mono"],
+                "body-lg": ["JetBrains Mono"]
+            },
+            "spacing": {
+                "margin-desktop": "32px",
+                "gutter": "16px",
+                "margin-mobile": "16px"
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        /* CRT Scanline Overlay */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.2) 50%
+            ),
+            linear-gradient(
+                90deg,
+                rgba(255, 0, 0, 0.03),
+                rgba(0, 255, 0, 0.01),
+                rgba(0, 0, 255, 0.03)
+            );
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Flicker Effect */
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            5% { opacity: 0.95; }
+            10% { opacity: 0.9; }
+            15% { opacity: 0.95; }
+            20% { opacity: 0.98; }
+            45% { opacity: 0.9; }
+            50% { opacity: 0.95; }
+            100% { opacity: 0.98; }
+        }
+        .flicker-layer {
+            animation: flicker 0.1s infinite;
+        }
+
+        /* Bevel Effects */
+        .bevel-raised {
+            border: 4px solid;
+            border-top-color: rgba(255,255,255,0.3);
+            border-left-color: rgba(255,255,255,0.3);
+            border-bottom-color: rgba(0,0,0,0.5);
+            border-right-color: rgba(0,0,0,0.5);
+        }
+        .bevel-inset {
+            border: 4px solid;
+            border-top-color: rgba(0,0,0,0.5);
+            border-left-color: rgba(0,0,0,0.5);
+            border-bottom-color: rgba(255,255,255,0.3);
+            border-right-color: rgba(255,255,255,0.3);
+        }
+
+        /* Pixel Progress Bar Animation */
+        @keyframes block-load {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .progress-pixel {
+            background-image: linear-gradient(90deg, currentColor 80%, transparent 80%);
+            background-size: 20px 100%;
+        }
+
+        .joystick-shadow {
+            box-shadow: 0 0 20px rgba(195,244,0,0.4);
+        }
+
+        .crt-glow-text {
+            text-shadow: 0 0 8px currentColor;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body-md overflow-x-hidden selection:bg-primary-fixed selection:text-on-primary-fixed">
+<div class="scanlines"></div>
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 border-b-4 border-primary-fixed bg-background shadow-[0_0_15px_rgba(195,244,0,0.5)] flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary-fixed text-headline-md" style="font-variation-settings: 'FILL' 1;">videogame_asset</span>
+<h1 class="font-headline-md text-headline-md uppercase text-primary-fixed animate-pulse tracking-tighter">ARCADE_SYSTEM_V1</h1>
+</div>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="font-label-sm text-label-sm uppercase text-primary-fixed border-2 border-primary-fixed px-2 py-1 active:translate-y-1" href="#">SYSTEM_CORE</a>
+<a class="font-label-sm text-label-sm uppercase text-outline-variant hover:bg-primary-fixed hover:text-on-primary-fixed transition-colors duration-75 px-2 py-1" href="#">MEMORY_BANK</a>
+<a class="font-label-sm text-label-sm uppercase text-outline-variant hover:bg-primary-fixed hover:text-on-primary-fixed transition-colors duration-75 px-2 py-1" href="#">HARDWARE</a>
+</nav>
+<div class="flex items-center gap-2">
+<span class="font-code-sm text-code-sm text-primary-fixed mr-2">CREDITS: 99</span>
+<span class="material-symbols-outlined text-primary-fixed" style="font-variation-settings: 'FILL' 1;">monetization_on</span>
+</div>
+</header>
+<main class="pt-24 pb-32 px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
+<!-- Hero Section: Joystick & Insert Coin -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
+<div class="lg:col-span-7 bg-surface-container-low bevel-raised p-8 flex flex-col justify-center relative overflow-hidden">
+<div class="absolute top-2 right-2 flex gap-1">
+<div class="w-3 h-3 bg-red-600 border border-black"></div>
+<div class="w-3 h-3 bg-yellow-400 border border-black"></div>
+<div class="w-3 h-3 bg-green-500 border border-black"></div>
+</div>
+<h2 class="font-display-lg text-display-lg uppercase text-secondary mb-4 crt-glow-text">READY_PLAYER_ONE</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl mb-8">
+INITIALIZING SUB-ROUTINES FOR NEURAL INTERFACE. PLEASE ENSURE PERIPHERALS ARE CONNECTED TO PORT_001.
+</p>
+<div class="flex flex-wrap gap-6 items-center">
+<!-- Insert Coin Button -->
+<button class="bg-background text-primary-fixed border-4 border-primary-fixed px-8 py-4 font-headline-md text-headline-md uppercase animate-pulse hover:bg-primary-fixed hover:text-on-primary-fixed active:translate-y-1 active:border-b-0 transition-all shadow-[0_0_20px_rgba(195,244,0,0.3)]">
+INSERT_COIN
+</button>
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-surface-container-high rounded-full border-4 border-on-surface-variant flex items-center justify-center joystick-shadow">
+<div class="w-6 h-6 bg-error rounded-full border-2 border-black transition-transform duration-75" id="joystick-knob"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">JOYSTICK_ACTIVE</span>
+</div>
+</div>
+</div>
+<div class="lg:col-span-5 relative group cursor-crosshair">
+<div class="absolute inset-0 bg-secondary-container opacity-20 blur-xl group-hover:opacity-40 transition-opacity"></div>
+<div class="relative h-full w-full bg-black border-4 border-secondary p-1 flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" data-alt="A vibrant 80s arcade interior with rows of glowing neon cabinets, pixelated sprites on screens, and a foggy atmosphere illuminated by primary colors of cyan, magenta, and lime green. The shot is low-angle, focusing on the mechanical details of a cabinet's control panel with a red joystick and yellow buttons. High contrast, digital brutalism style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYX05LHWRU71vUa03nHXQexfUOftxnRL-TqKqdwySQ5vVELh2G2EX2QNlmI9-YtkTL7fAOTvIAkVTXdZDtnzK1ybpUsKlMKw0-nYQfW18ai7WDI01A8cYT_qa6lAO0phxb1104_77lnTstrTcia0ujq6nZAb_9OXrP2BH46cPMfP5g_Lk4KcMYgWn7wnhjZCThoDr1y9of_FjLzYpJNxVCaRyRFv3MBvUgRdsRNbClbmDRRzsfxIvpfYnKQUwqApJZkayDgOBHLPvK"/>
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<span class="bg-black/80 text-secondary font-headline-md text-headline-md px-4 py-2 border-2 border-secondary animate-bounce">PRESS START</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Grid: Modules -->
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-gutter mb-16">
+<!-- High Score Leaderboard -->
+<div class="md:col-span-2 lg:col-span-2 bg-surface-container bevel-raised">
+<div class="bg-secondary text-on-secondary px-4 py-1 font-label-sm text-label-sm uppercase flex justify-between">
+<span>HI_SCORE_TABLE</span>
+<span>V.2.4.0</span>
+</div>
+<div class="p-6">
+<table class="w-full font-code-sm text-code-sm text-secondary-fixed-dim">
+<thead>
+<tr class="border-b-2 border-outline-variant text-left">
+<th class="pb-2">RANK</th>
+<th class="pb-2">USER_ID</th>
+<th class="pb-2 text-right">SCORE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="hover:bg-secondary/10 transition-colors">
+<td class="py-3 text-secondary">01</td>
+<td class="py-3">NEO_WIZARD</td>
+<td class="py-3 text-right">999,999</td>
+</tr>
+<tr class="hover:bg-secondary/10 transition-colors">
+<td class="py-3">02</td>
+<td class="py-3">PIXEL_PUNK</td>
+<td class="py-3 text-right">845,200</td>
+</tr>
+<tr class="hover:bg-secondary/10 transition-colors">
+<td class="py-3">03</td>
+<td class="py-3">VOID_WALKER</td>
+<td class="py-3 text-right">721,050</td>
+</tr>
+<tr class="hover:bg-secondary/10 transition-colors">
+<td class="py-3">04</td>
+<td class="py-3">GLITCH_MASTER</td>
+<td class="py-3 text-right">688,400</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Progress & Stats -->
+<div class="bg-surface-container bevel-raised flex flex-col">
+<div class="bg-tertiary-fixed text-on-tertiary-fixed px-4 py-1 font-label-sm text-label-sm uppercase">
+     SYSTEM_STATUS
+</div>
+<div class="p-6 flex-grow space-y-6">
+<div>
+<div class="flex justify-between mb-2">
+<span class="font-label-sm text-label-sm text-tertiary-fixed-dim">CPU_LOAD</span>
+<span class="font-label-sm text-label-sm text-tertiary-fixed-dim">84%</span>
+</div>
+<div class="h-6 bg-surface-container-high border-2 border-tertiary-fixed-dim p-1">
+<div class="h-full w-[84%] bg-tertiary-fixed-dim progress-pixel animate-[block-load_2s_ease-in-out]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between mb-2">
+<span class="font-label-sm text-label-sm text-primary-fixed">GPU_SYNC</span>
+<span class="font-label-sm text-label-sm text-primary-fixed">60FPS</span>
+</div>
+<div class="h-6 bg-surface-container-high border-2 border-primary-fixed p-1">
+<div class="h-full w-[60%] bg-primary-fixed progress-pixel"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between mb-2">
+<span class="font-label-sm text-label-sm text-secondary">BUFFER</span>
+<span class="font-label-sm text-label-sm text-secondary">MAX</span>
+</div>
+<div class="h-6 bg-surface-container-high border-2 border-secondary p-1">
+<div class="h-full w-full bg-secondary progress-pixel"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Notification Alert -->
+<div class="bg-error-container bevel-raised text-on-error-container flex flex-col overflow-hidden">
+<div class="bg-error text-on-error px-4 py-1 font-label-sm text-label-sm uppercase flex justify-between">
+<span>CRITICAL_ALERT</span>
+<span class="material-symbols-outlined text-xs">warning</span>
+</div>
+<div class="p-4 flex flex-col items-center justify-center flex-grow text-center">
+<span class="material-symbols-outlined text-4xl mb-2" style="font-variation-settings: 'FILL' 1;">error</span>
+<p class="font-code-sm text-code-sm uppercase leading-tight">
+   UNAUTHORIZED ACCESS DETECTED IN SECTOR_G. SHUTDOWN IMMINENT.
+</p>
+<button class="mt-4 border-2 border-on-error-container px-4 py-1 font-label-sm text-label-sm hover:bg-on-error-container hover:text-error-container transition-all">
+   OVERRIDE
+</button>
+</div>
+</div>
+</div>
+<!-- Interactive Cards Grid -->
+<h3 class="font-headline-md text-headline-md text-primary-fixed mb-8 uppercase flex items-center gap-2">
+<span class="material-symbols-outlined">select_check_box</span>
+  CHOOSE_YOUR_MODULE
+</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+<!-- Card 1 -->
+<div class="group relative bg-surface-container-lowest bevel-raised hover:translate-y-[-8px] transition-transform duration-200 cursor-pointer overflow-hidden">
+<div class="h-48 overflow-hidden border-b-4 border-primary-fixed">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="A retro-style pixel art portrait of a digital cyborg pilot with glowing cyan eyes and chrome plating, set against a dark grid background with neon geometric light patterns. The art style is crisp and evocative of early 90s CD-ROM gaming interfaces, with sharp edges and vibrant, saturated colors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSlrOkK2S3NI8dRFnUvs7wWOVavYL0zIvpdP4NZIRpLaPYkvlqUJIfOl2b0i2SpNv9hzCTm5PCcChyMTdWGfaD9Mi_27frIcS4qLI6iGManMxNn8EU-A9Ltq-Ea7xftqwF9aqW2SnTT4iUPewDcdLW5S4fUsd3Vor9QQ__lDWSH0ceKWkErx-Q2DbNtJNcbII5X7vGZvePvW6ETKDLsHvWZT7RnNqxOj3-gcRJqh59OBk6CB_4L13ST5ZcFelR0vjO4tlz4cT2YbhF"/>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-4">
+<h4 class="font-headline-md text-headline-md text-primary-fixed uppercase">PILOT_X</h4>
+<span class="font-code-sm text-code-sm text-on-surface-variant">LVL.42</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">
+   HEAVY-RECON UNIT OPTIMIZED FOR DEEP SPACE NAVIGATION AND STEALTH.
+</p>
+<div class="flex justify-between items-center">
+<span class="material-symbols-outlined text-primary-fixed" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<div class="font-label-sm text-label-sm text-primary-fixed opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+   PRESS_START <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="group relative bg-surface-container-lowest bevel-raised hover:translate-y-[-8px] transition-transform duration-200 cursor-pointer overflow-hidden">
+<div class="h-48 overflow-hidden border-b-4 border-secondary">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="Intricate pixel art depiction of a retro futuristic laboratory filled with bubbling glass tubes, glowing data screens displaying complex wave patterns, and mechanical arms. The scene is saturated with magenta and purple lighting, creating an atmosphere of mysterious scientific progress. The style is inspired by late 80s arcade graphic design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDuDEQKl7hijcPpuCrZVnia1FPbo6k9_4eEBH_KnsbGaIPB3I7QWEtmGj2knjYwoUNpO2Yrbgglz4mtnvJ6e5VsAvt4oD1l-BbmgZ2gFZXf0MG2pieNNBzQnqvQmGNFhM7vqfsvZFh4sCdjzZwUZef_HQkAgcYC03-q2kaGGZoRzGmfeH1r7yUKaeNnUZsycm3zEh9AH4nyhz0Yp4pxAz7q1Wub3Xd2SgNyZKfcLQ-3hm2s-MkFRwH9Kp11fiJ87cQLOrfVt6VN0K64"/>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-4">
+<h4 class="font-headline-md text-headline-md text-secondary uppercase">SYNTH_LAB</h4>
+<span class="font-code-sm text-code-sm text-on-surface-variant">SECURE</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">
+   AUTOMATED BIO-SYNTHESIS CHAMBER FOR ORGANIC UPGRADES.
+</p>
+<div class="flex justify-between items-center">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">science</span>
+<div class="font-label-sm text-label-sm text-secondary opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+   PRESS_START <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="group relative bg-surface-container-lowest bevel-raised hover:translate-y-[-8px] transition-transform duration-200 cursor-pointer overflow-hidden">
+<div class="h-48 overflow-hidden border-b-4 border-tertiary-fixed-dim">
+<img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" data-alt="A sprawling pixel art cityscape at night, featuring towering skyscrapers with glowing windows, flying vehicles leaving light trails, and massive digital billboard signs in alien languages. The color palette is dominated by deep blues and vibrant teals, reflecting a classic cyberpunk aesthetic with a high-stakes, high-energy mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLI4IjoWN-i3ZPqmFO78XGI1gKX_qHabaT5oNsOroqralwpdmWe6lN4Nt2BuMQbT1h67tsa8cE5DP1jFBaDIoESrdFhM5YcUkOMQbLG5R8gwGI8PRU8Wbtgl0j1E-YsaUF-KNAHHIZ0-1lhjKt1LBtHOJcSP09TsJceEwfWSSXo9Uus7yFUKvLd2OYJRAD9UQXYIoEMd5aA_496bezJeshW_eu7ghLzgjMw0CFl2kamsEMCQbnJAzsI1cb5fsXjKZ3yOkZJ2R0VQY6"/>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-4">
+<h4 class="font-headline-md text-headline-md text-tertiary-fixed-dim uppercase">GRID_HUB</h4>
+<span class="font-code-sm text-code-sm text-on-surface-variant">ONLINE</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">
+                        CENTRAL TERMINAL FOR GLOBAL DATA EXCHANGE AND PROTOCOL SYNC.
+                    </p>
+<div class="flex justify-between items-center">
+<span class="material-symbols-outlined text-tertiary-fixed-dim" style="font-variation-settings: 'FILL' 1;">hub</span>
+<div class="font-label-sm text-label-sm text-tertiary-fixed-dim opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+   PRESS_START <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center h-20 bg-black pb-safe border-t-4 border-secondary shadow-[0_-5px_20px_rgba(255,0,255,0.3)] z-50">
+<button class="flex flex-col items-center justify-center bg-secondary text-on-secondary border-inset border-4 border-on-secondary-fixed-variant p-1 w-24 active:scale-95 transition-all">
+<span class="material-symbols-outlined">sports_esports</span>
+<span class="font-label-sm text-label-sm uppercase mt-1">PLAY</span>
+</button>
+<button class="flex flex-col items-center justify-center text-secondary-fixed-dim p-1 opacity-70 hover:opacity-100 hover:bg-secondary-container hover:text-on-secondary-container transition-all active:scale-95">
+<span class="material-symbols-outlined">leaderboard</span>
+<span class="font-label-sm text-label-sm uppercase mt-1">HIGH_SCORE</span>
+</button>
+<button class="flex flex-col items-center justify-center text-secondary-fixed-dim p-1 opacity-70 hover:opacity-100 hover:bg-secondary-container hover:text-on-secondary-container transition-all active:scale-95">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="font-label-sm text-label-sm uppercase mt-1">SHOP</span>
+</button>
+<button class="flex flex-col items-center justify-center text-secondary-fixed-dim p-1 opacity-70 hover:opacity-100 hover:bg-secondary-container hover:text-on-secondary-container transition-all active:scale-95">
+<span class="material-symbols-outlined">power_settings_new</span>
+<span class="font-label-sm text-label-sm uppercase mt-1">QUIT</span>
+</button>
+</nav>
+<!-- Interactive JS Scripts -->
+<script>
+        // Joystick movement simulation
+        const knob = document.getElementById('joystick-knob');
+        document.addEventListener('mousemove', (e) => {
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            const moveX = (e.clientX - centerX) / 50;
+            const moveY = (e.clientY - centerY) / 50;
+            
+            // Constrain movement
+            const limitedX = Math.max(-10, Math.min(10, moveX));
+            const limitedY = Math.max(-10, Math.min(10, moveY));
+            
+            knob.style.transform = `translate(${limitedX}px, ${limitedY}px)`;
+        });
+
+        // 8-bit Sound Effect Placeholder (Visual feedback)
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const flash = document.createElement('div');
+                flash.className = 'fixed inset-0 bg-white opacity-10 pointer-events-none z-[100]';
+                document.body.appendChild(flash);
+                setTimeout(() => flash.remove(), 50);
+            });
+        });
+
+        // Random glitch effect for headers
+        setInterval(() => {
+            const headers = document.querySelectorAll('.crt-glow-text');
+            headers.forEach(h => {
+                if(Math.random() > 0.95) {
+                    h.style.transform = `skew(${Math.random() * 4 - 2}deg)`;
+                    setTimeout(() => h.style.transform = 'skew(0)', 50);
+                }
+            });
+        }, 500);
+    </script>
+</body>
+</html>

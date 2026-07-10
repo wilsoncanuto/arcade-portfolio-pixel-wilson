@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ARCADE_SYSTEM_V1 // HUD</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&amp;family=Courier+Prime:wght@400;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            5% { opacity: 0.95; }
+            10% { opacity: 0.9; }
+            15% { opacity: 0.95; }
+            20% { opacity: 0.98; }
+            25% { opacity: 0.95; }
+            80% { opacity: 0.98; }
+            100% { opacity: 0.99; }
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100vh); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(195, 244, 0, 0.6)); }
+            50% { filter: drop-shadow(0 0 15px rgba(195, 244, 0, 0.9)); }
+        }
+
+        .crt-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+            z-index: 100;
+            animation: flicker 0.15s infinite;
+        }
+
+        .scanline-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            opacity: 0.1;
+            z-index: 101;
+            animation: scanline 8s linear infinite;
+        }
+
+        .pixel-border-raised {
+            box-shadow: 
+                -2px -2px 0 0 #393939,
+                2px 2px 0 0 #000;
+        }
+
+        .pixel-border-inset {
+            box-shadow: 
+                inset 2px 2px 0 0 #000,
+                inset -2px -2px 0 0 #393939;
+        }
+
+        .health-segment {
+            clip-path: polygon(0% 0%, 80% 0%, 100% 20%, 100% 100%, 20% 100%, 0% 80%);
+        }
+
+        .terminal-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .terminal-scroll::-webkit-scrollbar-track {
+            background: #131313;
+        }
+        .terminal-scroll::-webkit-scrollbar-thumb {
+            background: #c3f400;
+        }
+
+        .chromatic-aberration {
+            text-shadow: 2px 0 0 rgba(255,0,255,0.5), -2px 0 0 rgba(0,255,255,0.5);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+</style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed": "#001f24",
+                        "on-error": "#690005",
+                        "primary-fixed": "#c3f400",
+                        "surface-variant": "#353534",
+                        "tertiary": "#ffffff",
+                        "secondary-fixed-dim": "#ffabf3",
+                        "error": "#ffb4ab",
+                        "surface-container-lowest": "#0e0e0e",
+                        "primary": "#ffffff",
+                        "inverse-surface": "#e5e2e1",
+                        "on-tertiary": "#00363d",
+                        "secondary-fixed": "#ffd7f5",
+                        "surface-container": "#201f1f",
+                        "on-surface": "#e5e2e1",
+                        "surface": "#131313",
+                        "on-primary-fixed": "#161e00",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-low": "#1c1b1b",
+                        "tertiary-container": "#9cf0ff",
+                        "surface-dim": "#131313",
+                        "outline-variant": "#444933",
+                        "on-surface-variant": "#c4c9ac",
+                        "on-primary-fixed-variant": "#3c4d00",
+                        "on-secondary-fixed": "#380038",
+                        "on-primary-container": "#556d00",
+                        "on-primary": "#283500",
+                        "inverse-on-surface": "#313030",
+                        "background": "#131313",
+                        "on-secondary-container": "#500050",
+                        "on-tertiary-fixed-variant": "#004f58",
+                        "tertiary-fixed-dim": "#00daf3",
+                        "on-tertiary-container": "#006f7c",
+                        "on-background": "#e5e2e1",
+                        "primary-container": "#c3f400",
+                        "primary-fixed-dim": "#abd600",
+                        "on-secondary-fixed-variant": "#810081",
+                        "tertiary-fixed": "#9cf0ff",
+                        "surface-container-high": "#2a2a2a",
+                        "outline": "#8e9379",
+                        "surface-tint": "#abd600",
+                        "surface-container-highest": "#353534",
+                        "secondary-container": "#fe00fe",
+                        "inverse-primary": "#506600",
+                        "error-container": "#93000a",
+                        "surface-bright": "#393939",
+                        "on-secondary": "#5b005b",
+                        "secondary": "#ffabf3"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Space Mono"],
+                        "label-sm": ["Courier Prime"],
+                        "code-sm": ["JetBrains Mono"],
+                        "display-lg": ["Space Mono"],
+                        "body-md": ["JetBrains Mono"],
+                    },
+                    "spacing": {
+                        "margin-desktop": "32px",
+                        "gutter": "16px",
+                        "unit": "4px",
+                        "margin-mobile": "16px"
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background overflow-hidden selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- CRT Visual Effects -->
+<div class="crt-overlay"></div>
+<div class="scanline-bar"></div>
+<!-- HUD Layout Shell -->
+<div class="relative w-screen h-screen flex flex-col p-6 z-10 font-body-md">
+<!-- TOP APP BAR -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-6 h-16 bg-background border-b-4 border-primary-fixed shadow-[0_0_15px_rgba(195,244,0,0.5)]">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary-fixed text-3xl animate-pulse">videogame_asset</span>
+<h1 class="font-headline-md text-2xl uppercase text-primary-fixed tracking-widest chromatic-aberration">ARCADE_SYSTEM_V1</h1>
+</div>
+<nav class="hidden md:flex gap-8 items-center">
+<button class="text-primary-fixed border-2 border-primary-fixed px-3 py-1 font-label-sm hover:bg-primary-fixed hover:text-on-primary-fixed transition-all active:translate-y-1">SYSTEM_STATUS</button>
+<button class="text-outline-variant font-label-sm hover:text-primary-fixed transition-colors">DIAGNOSTICS</button>
+<button class="text-outline-variant font-label-sm hover:text-primary-fixed transition-colors">NETWORK</button>
+</nav>
+<div class="flex items-center gap-2">
+<span class="font-code-sm text-primary-fixed">CREDITS: 999</span>
+<span class="material-symbols-outlined text-primary-fixed">monetization_on</span>
+</div>
+</header>
+<!-- MAIN HUD CANVAS -->
+<main class="mt-20 flex-grow grid grid-cols-12 grid-rows-6 gap-6 relative">
+<!-- LEFT COLUMN: STATUS & VITALS -->
+<div class="col-span-12 md:col-span-3 row-span-4 flex flex-col gap-6">
+<!-- Vitals Card -->
+<div class="bg-surface-container-low border-2 border-primary-fixed p-4 relative">
+<div class="absolute -top-3 left-4 bg-primary-fixed text-on-primary-fixed px-2 py-0.5 font-label-sm text-[10px]">VITALS_MONITOR</div>
+<div class="space-y-6 pt-2">
+<!-- HEALTH BAR -->
+<div class="space-y-2">
+<div class="flex justify-between font-label-sm text-[10px] text-primary-fixed">
+<span>HP // INTEGRITY</span>
+<span>85%</span>
+</div>
+<div class="flex gap-1 h-6">
+<div class="w-1/10 h-full bg-primary-fixed shadow-[0_0_8px_#c3f400]"></div>
+<div class="w-1/10 h-full bg-primary-fixed shadow-[0_0_8px_#c3f400]"></div>
+<div class="w-1/10 h-full bg-primary-fixed shadow-[0_0_8px_#c3f400]"></div>
+<div class="w-1/10 h-full bg-primary-fixed shadow-[0_0_8px_#c3f400]"></div>
+<div class="w-1/10 h-full bg-primary-fixed shadow-[0_0_8px_#c3f400]"></div>
+<div class="w-1/10 h-full bg-primary-fixed shadow-[0_0_8px_#c3f400]"></div>
+<div class="w-1/10 h-full bg-primary-fixed shadow-[0_0_8px_#c3f400]"></div>
+<div class="w-1/10 h-full bg-primary-fixed shadow-[0_0_8px_#c3f400]"></div>
+<div class="w-1/10 h-full bg-surface-variant opacity-30"></div>
+<div class="w-1/10 h-full bg-surface-variant opacity-30"></div>
+</div>
+</div>
+<!-- MANA / ENERGY BAR -->
+<div class="space-y-2">
+<div class="flex justify-between font-label-sm text-[10px] text-secondary">
+<span>MP // NEURAL_LOAD</span>
+<span>42%</span>
+</div>
+<div class="flex gap-1 h-6">
+<div class="w-1/10 h-full bg-secondary shadow-[0_0_8px_#ffabf3]"></div>
+<div class="w-1/10 h-full bg-secondary shadow-[0_0_8px_#ffabf3]"></div>
+<div class="w-1/10 h-full bg-secondary shadow-[0_0_8px_#ffabf3]"></div>
+<div class="w-1/10 h-full bg-secondary shadow-[0_0_8px_#ffabf3]"></div>
+<div class="w-1/10 h-full bg-surface-variant opacity-30"></div>
+<div class="w-1/10 h-full bg-surface-variant opacity-30"></div>
+<div class="w-1/10 h-full bg-surface-variant opacity-30"></div>
+<div class="w-1/10 h-full bg-surface-variant opacity-30"></div>
+<div class="w-1/10 h-full bg-surface-variant opacity-30"></div>
+<div class="w-1/10 h-full bg-surface-variant opacity-30"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Equipment Slots -->
+<div class="grid grid-cols-2 gap-4">
+<div class="aspect-square bg-surface-container border-2 border-outline-variant flex flex-col items-center justify-center group cursor-crosshair hover:border-primary-fixed transition-colors">
+<span class="material-symbols-outlined text-3xl text-outline-variant group-hover:text-primary-fixed group-hover:scale-110 transition-all">shield</span>
+<span class="text-[8px] mt-1 text-outline-variant font-label-sm">ARMOR_01</span>
+</div>
+<div class="aspect-square bg-surface-container border-2 border-outline-variant flex flex-col items-center justify-center group cursor-crosshair hover:border-secondary transition-colors">
+<span class="material-symbols-outlined text-3xl text-outline-variant group-hover:text-secondary group-hover:scale-110 transition-all">bolt</span>
+<span class="text-[8px] mt-1 text-outline-variant font-label-sm">CORE_MOD</span>
+</div>
+</div>
+</div>
+<!-- CENTER: MAIN VISUAL / ACTION VIEWPORT -->
+<div class="col-span-12 md:col-span-6 row-span-4 relative group">
+<div class="w-full h-full bg-surface-container-lowest border-4 border-primary-fixed overflow-hidden relative shadow-[inset_0_0_50px_rgba(0,0,0,0.8)]">
+<!-- Background Shader Layer -->
+
+<!-- Viewport Overlays -->
+<div class="absolute inset-0 border-[20px] border-transparent pointer-events-none">
+<!-- Corner Accents -->
+<div class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-secondary"></div>
+<div class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-secondary"></div>
+<div class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-secondary"></div>
+<div class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-secondary"></div>
+</div>
+<!-- HUD Center Crosshair -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-40">
+<div class="w-16 h-16 border-2 border-primary-fixed rounded-full flex items-center justify-center">
+<div class="w-1 h-1 bg-primary-fixed"></div>
+</div>
+<div class="absolute w-24 h-[1px] bg-primary-fixed"></div>
+<div class="absolute h-24 w-[1px] bg-primary-fixed"></div>
+</div>
+<!-- Floating Image Entity -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border-2 border-primary-fixed group-hover:scale-110 transition-transform duration-700 bg-black/40 backdrop-blur-sm p-1">
+<div class="w-full h-full bg-cover bg-center grayscale contrast-125" data-alt="A pixelated high-tech futuristic combat drone floating in a dark neon-lit cyberpunk city alley. The drone has glowing cyan sensors and pink thrusters, with sharp brutalist metal edges. The background is blurred with rain effects and glowing holographic advertisements in a dark night environment, following a retro-futuristic arcade aesthetic." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBLh4uzr6-0tUQlEArIl1nuTzY06mDULXE3L4B8plCvO96QAz8QrBbzzh_SxYGYOrL1eExOM8rFKz5AJVyd0JSkRw7sB4tOuINujEjsKMYJzqle_lh2ZXNWI-9awjxaxmMu83_lnBb4X0tBesAJzOn6yNEisPOxJLDo5JeBE3Ea3Sg66nwIqCMVd9mPaABn64prM4_H81RaeoM_jfslNFrYQxmPD1-2Zd9FmPfnaPB0OdCId7Un5DRl6v8MMzWTitR6k_eF7-uVmCZ-')"></div>
+</div>
+<!-- Alert Text -->
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 font-headline-md text-secondary animate-bounce text-sm">
+    !! TARGET_LOCKED !!
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: MINIMAP & SYSTEM LOGS -->
+<div class="col-span-12 md:col-span-3 row-span-4 flex flex-col gap-6">
+<!-- Mini-Map -->
+<div class="bg-surface-container-low border-2 border-tertiary-fixed-dim relative p-1 aspect-square overflow-hidden">
+<div class="absolute top-1 left-2 bg-tertiary-fixed-dim text-on-tertiary-fixed px-1 font-label-sm text-[8px] z-10">LOCAL_MAP</div>
+<div class="w-full h-full bg-black/80 relative">
+<!-- Grid overlay -->
+<div class="absolute inset-0 opacity-20" style="background-size: 20px 20px; background-image: linear-gradient(to right, #00daf3 1px, transparent 1px), linear-gradient(to bottom, #00daf3 1px, transparent 1px);"></div>
+<!-- Map Image -->
+<div class="w-full h-full opacity-60">
+<img class="w-full h-full object-cover" data-alt="A top-down tactical satellite map of a futuristic urban grid with glowing blue lines and pixelated block structures. Some areas are highlighted in neon pink to indicate danger zones. The map looks like a retro game radar with scanlines and digital noise artifacts." data-location="Tokyo Sector 7" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsQ6UEmlbkm-5J0s5lARC1WdLt88u_4A1E9Q3ro0lnHoT8iEJKNRQEIu742TCa_bveatRff9AXiuebWp1Uq0FQl-w6EixF0WYOe6wTS9pl2DDuUgMyJrVVmh-hpppU8f47Gjr4WGJYoCxNWguV9LvIsAH7QAQ2CHRFGgmEXcjsjTgu2d09Ufc4JBDr1hkEhwQkaoKTBzC6KYq7kBNXWiWXvoJhj0Bh6vIAeGLF5BRX0o_qVqbbBGuPue3XnVOHlBs4KDXstVY1Bjbb"/>
+</div>
+<!-- Radar Pulse -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-tertiary-fixed-dim rounded-full animate-ping"></div>
+<div class="absolute top-1/3 right-1/4 w-2 h-2 bg-error rounded-full animate-pulse"></div>
+</div>
+</div>
+<!-- System Logs (Terminal) -->
+<div class="flex-grow bg-black border-2 border-outline-variant p-3 font-code-sm text-[10px] text-on-surface-variant flex flex-col">
+<div class="flex justify-between border-b border-outline-variant pb-1 mb-2">
+<span class="text-tertiary-fixed-dim">SYSTEM_LOGS</span>
+<span class="animate-pulse">_</span>
+</div>
+<div class="flex-grow overflow-y-auto terminal-scroll space-y-1" id="terminal-content">
+<p class="text-primary-fixed">&gt;&gt; INITIALIZING_V1.0.4...</p>
+<p class="text-primary-fixed">&gt;&gt; BOOT_SEQUENCE_COMPLETE</p>
+<p>&gt;&gt; SCANNING_PERIPHERALS...</p>
+<p class="text-error">&gt;&gt; WARNING: EXTERNAL_BREACH_DETECTED</p>
+<p>&gt;&gt; ENCRYPTING_DATA_CORES...</p>
+<p>&gt;&gt; NEURAL_LINK: STABLE [98%]</p>
+<p>&gt;&gt; GPS_LOCK: SECTOR_7_TOKYO</p>
+<p class="text-secondary">&gt;&gt; PLAYER_001: ONLINE</p>
+<p>&gt;&gt; AWAITING_COMMAND...</p>
+</div>
+</div>
+</div>
+<!-- BOTTOM HUD: INTERACTION BUTTONS -->
+<div class="col-span-12 row-span-2 flex items-end pb-8">
+<div class="w-full grid grid-cols-2 md:grid-cols-4 gap-6">
+<button class="relative bg-black border-2 border-primary-fixed text-primary-fixed py-4 font-headline-md text-sm uppercase transition-all hover:bg-primary-fixed hover:text-on-primary-fixed hover:shadow-[0_0_20px_#c3f400] active:translate-y-1 active:border-b-0 pixel-border-raised">
+        [ FIRE_PRIMARY ]
+</button>
+<button class="relative bg-black border-2 border-secondary text-secondary py-4 font-headline-md text-sm uppercase transition-all hover:bg-secondary hover:text-on-secondary hover:shadow-[0_0_20px_#ffabf3] active:translate-y-1 active:border-b-0 pixel-border-raised">
+        [ OVERLOAD_CORE ]
+</button>
+<button class="relative bg-black border-2 border-tertiary-fixed-dim text-tertiary-fixed-dim py-4 font-headline-md text-sm uppercase transition-all hover:bg-tertiary-fixed-dim hover:text-on-tertiary-fixed hover:shadow-[0_0_20px_#00daf3] active:translate-y-1 active:border-b-0 pixel-border-raised">
+        [ SCAN_ENVIRONMENT ]
+</button>
+<button class="relative bg-black border-2 border-error text-error py-4 font-headline-md text-sm uppercase transition-all hover:bg-error hover:text-on-error hover:shadow-[0_0_20px_#ffb4ab] active:translate-y-1 active:border-b-0 pixel-border-raised">
+        [ EMERGENCY_EXIT ]
+</button>
+</div>
+</div>
+</main>
+<!-- BOTTOM NAV BAR (Shared Component) -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center h-20 bg-black border-t-4 border-secondary shadow-[0_-5px_20px_rgba(255,0,255,0.3)] z-50">
+<a class="flex flex-col items-center justify-center bg-secondary text-on-secondary border-inset border-4 border-on-secondary-fixed-variant p-2 w-1/4 h-full active:scale-95 transition-all" href="#">
+<span class="material-symbols-outlined">sports_esports</span>
+<span class="font-label-sm uppercase mt-1">PLAY</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary-fixed-dim opacity-70 p-2 w-1/4 h-full hover:opacity-100 hover:bg-secondary-container hover:text-on-secondary-container transition-all active:scale-95" href="#">
+<span class="material-symbols-outlined">leaderboard</span>
+<span class="font-label-sm uppercase mt-1">HIGH_SCORE</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary-fixed-dim opacity-70 p-2 w-1/4 h-full hover:opacity-100 hover:bg-secondary-container hover:text-on-secondary-container transition-all active:scale-95" href="#">
+<span class="material-symbols-outlined">shopping_cart</span>
+<span class="font-label-sm uppercase mt-1">SHOP</span>
+</a>
+<a class="flex flex-col items-center justify-center text-secondary-fixed-dim opacity-70 p-2 w-1/4 h-full hover:opacity-100 hover:bg-secondary-container hover:text-on-secondary-container transition-all active:scale-95" href="#">
+<span class="material-symbols-outlined">power_settings_new</span>
+<span class="font-label-sm uppercase mt-1">QUIT</span>
+</a>
+</nav>
+</div>
+<!-- SIDE NAV DRAWER (Hidden by default, triggered by JS) -->
+<div class="fixed inset-y-0 left-0 z-[60] flex flex-col p-6 bg-surface-container-high bg-opacity-95 h-full w-80 -translate-x-full transition-transform duration-300 border-r-4 border-tertiary-fixed shadow-[10px_0_30px_rgba(0,218,243,0.2)]" id="drawer">
+<div class="flex items-center gap-4 mb-8">
+<div class="w-12 h-12 border-2 border-tertiary-fixed bg-black p-1">
+<div class="w-full h-full bg-cover bg-center" data-alt="A pixel-art avatar of a mysterious futuristic hacker wearing glowing neon goggles and a high-collar techwear jacket. The style is 16-bit retro arcade aesthetic with vibrant cyan and magenta color palette." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBv9LJ2EfACOBXmQ_s5Hi-WchbElUuqZxdd6UWCyFwKzm-3lVCa9U673DCt7ySBmUFjwuEtpJewnTtCO2b6elQNZrvGZudEYIiC8AfIvp8N54uQNNw-9m945FcAl7oYGY0xsWyM7U__r95bqJO1BK03nI_hoLWGPC5kf3RcogtHsXf534hwGd12KfgmliK8ICYAzdauyTrt__XMw1fKGy8ZQEVEa2ZninTsdmbxkLKA11QJDvCELUUcolahVyvvWc3AVN3fU2AXCO_I')"></div>
+</div>
+<div>
+<h3 class="font-headline-md text-tertiary-fixed text-lg">USER_001</h3>
+<p class="font-code-sm text-[10px] text-on-surface-variant">LVL_99_ARCHITECT</p>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<div class="bg-tertiary-container text-on-tertiary-container border-2 border-on-tertiary-fixed font-bold px-4 py-3 flex items-center gap-3">
+<span class="material-symbols-outlined">terminal</span>
+<span class="font-code-sm">SYSTEM_STATUS</span>
+</div>
+<div class="text-on-surface-variant hover:text-tertiary-fixed hover:bg-surface-variant px-4 py-3 flex items-center gap-3 transition-all cursor-pointer">
+<span class="material-symbols-outlined">military_tech</span>
+<span class="font-code-sm">ACHIEVEMENTS</span>
+</div>
+<div class="text-on-surface-variant hover:text-tertiary-fixed hover:bg-surface-variant px-4 py-3 flex items-center gap-3 transition-all cursor-pointer">
+<span class="material-symbols-outlined">settings_input_component</span>
+<span class="font-code-sm">CONTROLS</span>
+</div>
+<div class="text-on-surface-variant hover:text-tertiary-fixed hover:bg-surface-variant px-4 py-3 flex items-center gap-3 transition-all cursor-pointer">
+<span class="material-symbols-outlined">settings_brightness</span>
+<span class="font-code-sm">CRT_FILTER</span>
+</div>
+<div class="mt-auto text-error hover:bg-error-container px-4 py-3 flex items-center gap-3 transition-all cursor-pointer border-t border-outline-variant pt-8">
+<span class="material-symbols-outlined">door_open</span>
+<span class="font-code-sm">EXIT_TO_DOS</span>
+</div>
+</div>
+</div>
+<!-- Toggle Logic for Drawer -->
+<script>
+        // Simple terminal log simulator
+        const logs = [
+            ">> DETECTING_ANOMALY...",
+            ">> BYPASSING_FIREWALL...",
+            ">> ACCESS_GRANTED_ROOT",
+            ">> SYSTEM_TEMP_RISING...",
+            ">> FAN_SPEED_INCREASED",
+            ">> UNKNOWN_PACKET_RECEIVED"
+        ];
+        const terminal = document.getElementById('terminal-content');
+        
+        setInterval(() => {
+            const p = document.createElement('p');
+            p.textContent = logs[Math.floor(Math.random() * logs.length)];
+            p.className = Math.random() > 0.8 ? "text-error" : "text-on-surface-variant";
+            terminal.appendChild(p);
+            terminal.scrollTop = terminal.scrollHeight;
+            if(terminal.children.length > 15) terminal.removeChild(terminal.children[0]);
+        }, 3000);
+
+        // Interaction placeholder
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const audio = new Audio(); // Placeholder for sound effect logic
+                console.log('Action Triggered:', btn.textContent.trim());
+            });
+        });
+    </script>
+</body>
+</html>
